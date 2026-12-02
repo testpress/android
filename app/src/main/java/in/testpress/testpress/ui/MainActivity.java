@@ -133,6 +133,7 @@ public class MainActivity extends TestpressFragmentActivity {
     private boolean isForceDataActivityOpen;
     private boolean isForceDataCheckInProgress;
     private boolean skipNextForceDataCheck;
+    private boolean isInstituteSettingsFetchInProgress;
     public String ssoUrl;
     private boolean isInitScreenCalledOnce;
     private CourseListFragment courseListFragment;
@@ -539,6 +540,7 @@ public class MainActivity extends TestpressFragmentActivity {
     }
 
     private void updateTestpressSession() {
+        final boolean wasAuthenticatedBefore = isUserAuthenticated;
         new SafeAsyncTask<Boolean>() {
 
             @Override
@@ -551,6 +553,9 @@ public class MainActivity extends TestpressFragmentActivity {
             @Override
             protected void onException(final Exception e) throws RuntimeException {
                 super.onException(e);
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
                 if (e instanceof OperationCanceledException) {
                     // User cancelled the authentication process (back button, etc).
                     // Since auth could not take place, lets finish this activity.
@@ -561,9 +566,20 @@ public class MainActivity extends TestpressFragmentActivity {
             @Override
             protected void onSuccess(final Boolean hasAuthenticated) throws Exception {
                 super.onSuccess(hasAuthenticated);
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
+                Boolean currentForceStudentData = mInstituteSettings != null ? mInstituteSettings.getForceStudentData() : null;
                 isUserAuthenticated = true;
-                if (viewPager.getVisibility() != View.VISIBLE) {
+                if (!isInitScreenCalledOnce) {
                     initScreen();
+                }
+                if (Boolean.TRUE.equals(currentForceStudentData)) {
+                    hideMainActivityContents();
+                    checkForForceUserData();
+                }
+                if (!wasAuthenticatedBefore) {
+                    fetchInstituteSettings();
                 }
                 initSalesForceSDK();
                 askNotificationAndStoragePermission();
@@ -683,6 +699,10 @@ public class MainActivity extends TestpressFragmentActivity {
     }
 
     private void fetchInstituteSettings() {
+        if (isInstituteSettingsFetchInProgress) {
+            return;
+        }
+        isInstituteSettingsFetchInProgress = true;
         if (mInstituteSettings == null) {
             progressBarLayout.setVisibility(View.VISIBLE);
         }
@@ -698,7 +718,8 @@ public class MainActivity extends TestpressFragmentActivity {
 
             @Override
             protected void onException(Exception exception) throws RuntimeException {
-                if (mInstituteSettings != null) {
+                isInstituteSettingsFetchInProgress = false;
+                if (isFinishing() || isDestroyed() || mInstituteSettings != null) {
                     return;
                 }
                 if (exception.getCause() instanceof IOException) {
@@ -720,14 +741,20 @@ public class MainActivity extends TestpressFragmentActivity {
 
             @Override
             protected void onSuccess(InstituteSettings instituteSettings) {
+                isInstituteSettingsFetchInProgress = false;
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
                 instituteSettings.setBaseUrl(BASE_URL);
                 instituteSettingsDao.insertOrReplace(instituteSettings);
+                boolean wasInstituteSettingsNull = (mInstituteSettings == null);
+                mInstituteSettings = instituteSettings;
 
-                if (mInstituteSettings == null) {
+                if (wasInstituteSettingsNull) {
                     onFinishFetchingInstituteSettings(instituteSettings);
-                } else if (isUserAuthenticated && mInstituteSettings.getForceStudentData()) {
+                } else if (isUserAuthenticated && Boolean.TRUE.equals(instituteSettings.getForceStudentData())) {
                     checkForForceUserData();
-                } else {
+                } else if (!isForceDataActivityOpen && !isForceDataCheckInProgress) {
                     showMainActivityContents();
                 }
             }
@@ -753,13 +780,17 @@ public class MainActivity extends TestpressFragmentActivity {
                 startActivity(TermsAndConditionActivity.Companion.createIntent(MainActivity.this));
             }
             initScreen();
-            showMainActivityContents();
+            if (isUserAuthenticated && Boolean.TRUE.equals(mInstituteSettings.getForceStudentData())) {
+                hideMainActivityContents();
+            } else {
+                showMainActivityContents();
+            }
 
             if (isUserAuthenticated) {
                 updateTestpressSession();
                 syncVideoWatchedData();
 
-                if (isUserAuthenticated && mInstituteSettings.getForceStudentData()) {
+                if (Boolean.TRUE.equals(mInstituteSettings.getForceStudentData())) {
                     checkForForceUserData();
                 }
             }
@@ -905,10 +936,12 @@ public class MainActivity extends TestpressFragmentActivity {
             @Override
             protected void onException(final Exception exception) throws RuntimeException {
                 isForceDataCheckInProgress = false;
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
                 if (exception.getCause() instanceof IOException) {
-                    // If it's an internet error, do nothing here.
-                    // Raising the error would prevent the user from accessing the app
-                    // if "enforce data" mode is enabled.
+                    // If it's an internet error, allow access to offline content.
+                    showMainActivityContents();
                 } else {
                     hideMainActivityContents();
                     setEmptyText(R.string.network_error, R.string.try_after_sometime,
@@ -926,9 +959,12 @@ public class MainActivity extends TestpressFragmentActivity {
             @Override
             protected void onSuccess(final CheckPermission checkPermission) {
                 isForceDataCheckInProgress = false;
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
                 progressBarLayout.setVisibility(View.GONE);
 
-                if (!checkPermission.getIsDataCollected()) {
+                if (checkPermission != null && !Boolean.TRUE.equals(checkPermission.getIsDataCollected())) {
                     hideMainActivityContents();
 
                     openEnforceDataActivity();

@@ -134,6 +134,7 @@ public class MainActivity extends TestpressFragmentActivity {
     private boolean isForceDataCheckInProgress;
     private boolean skipNextForceDataCheck;
     private boolean isInstituteSettingsFetchInProgress;
+    private boolean refreshSettingsAfterCurrentFetch;
     public String ssoUrl;
     private boolean isInitScreenCalledOnce;
     private CourseListFragment courseListFragment;
@@ -700,6 +701,7 @@ public class MainActivity extends TestpressFragmentActivity {
 
     private void fetchInstituteSettings() {
         if (isInstituteSettingsFetchInProgress) {
+            refreshSettingsAfterCurrentFetch = true;
             return;
         }
         isInstituteSettingsFetchInProgress = true;
@@ -719,7 +721,16 @@ public class MainActivity extends TestpressFragmentActivity {
             @Override
             protected void onException(Exception exception) throws RuntimeException {
                 isInstituteSettingsFetchInProgress = false;
-                if (isFinishing() || isDestroyed() || mInstituteSettings != null) {
+                if (isFinishing() || isDestroyed()) {
+                    refreshSettingsAfterCurrentFetch = false;
+                    return;
+                }
+                if (refreshSettingsAfterCurrentFetch) {
+                    refreshSettingsAfterCurrentFetch = false;
+                    fetchInstituteSettings();
+                    return;
+                }
+                if (mInstituteSettings != null) {
                     return;
                 }
                 if (exception.getCause() instanceof IOException) {
@@ -743,6 +754,7 @@ public class MainActivity extends TestpressFragmentActivity {
             protected void onSuccess(InstituteSettings instituteSettings) {
                 isInstituteSettingsFetchInProgress = false;
                 if (isFinishing() || isDestroyed()) {
+                    refreshSettingsAfterCurrentFetch = false;
                     return;
                 }
                 instituteSettings.setBaseUrl(BASE_URL);
@@ -752,6 +764,13 @@ public class MainActivity extends TestpressFragmentActivity {
 
                 if (wasInstituteSettingsNull) {
                     onFinishFetchingInstituteSettings(instituteSettings);
+                    if (refreshSettingsAfterCurrentFetch) {
+                        refreshSettingsAfterCurrentFetch = false;
+                        fetchInstituteSettings();
+                    }
+                } else if (refreshSettingsAfterCurrentFetch) {
+                    refreshSettingsAfterCurrentFetch = false;
+                    fetchInstituteSettings();
                 } else if (isUserAuthenticated && Boolean.TRUE.equals(instituteSettings.getForceStudentData())) {
                     checkForForceUserData();
                 } else if (!isForceDataActivityOpen && !isForceDataCheckInProgress) {

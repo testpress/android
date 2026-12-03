@@ -7,7 +7,7 @@ import de.greenrobot.daogenerator.Schema;
 
 public class TestpressDaoGenerator {
     public static void main(String args[]) throws Exception {
-        Schema schema = new Schema(50, "in.testpress.testpress.models");
+        Schema schema = new Schema(51, "in.testpress.testpress.models");
 
         Entity post = schema.addEntity("Post");
         post.addLongProperty("id").primaryKey();
@@ -117,6 +117,7 @@ public class TestpressDaoGenerator {
         instituteSettings.addBooleanProperty("messagesEnabled");
         instituteSettings.addStringProperty("customForgotPasswordUrl");
         instituteSettings.addStringProperty("deviceBindingMode");
+        instituteSettings.addBooleanProperty("isFermionConfigured");
 
         Entity rssFeed = schema.addEntity("RssItem");
         rssFeed.addLongProperty("id").primaryKey().autoincrement();

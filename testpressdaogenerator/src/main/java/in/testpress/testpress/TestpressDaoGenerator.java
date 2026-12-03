@@ -117,7 +117,7 @@ public class TestpressDaoGenerator {
         instituteSettings.addBooleanProperty("messagesEnabled");
         instituteSettings.addStringProperty("customForgotPasswordUrl");
         instituteSettings.addStringProperty("deviceBindingMode");
-        instituteSettings.addBooleanProperty("isFermionConfigured");
+        instituteSettings.addBooleanProperty("isFermionConfigured").notNull();
 
         Entity rssFeed = schema.addEntity("RssItem");
         rssFeed.addLongProperty("id").primaryKey().autoincrement();

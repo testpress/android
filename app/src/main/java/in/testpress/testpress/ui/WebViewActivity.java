@@ -36,6 +36,9 @@ import java.io.File;
 import java.io.IOException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import in.testpress.core.TestpressSdk;
+import in.testpress.core.TestpressSession;
+import in.testpress.course.TestpressCourse;
 
 import javax.inject.Inject;
 
@@ -46,6 +49,7 @@ import in.testpress.testpress.R;
 import in.testpress.testpress.TestpressServiceProvider;
 import in.testpress.testpress.authenticator.LogoutService;
 import in.testpress.testpress.core.TestpressService;
+import in.testpress.testpress.ui.utils.LiveClassesContentRedirect;
 
 public class WebViewActivity extends BaseToolBarActivity {
 
@@ -56,6 +60,7 @@ public class WebViewActivity extends BaseToolBarActivity {
     public static final String SHOW_LOGOUT = "SHOW_LOGOUT";
     public static final String SHOW_LOADING = "SHOW_LOADING";
     public static final String ALLOW_EXTERNAL_LINK = "ALLOW_EXTERNAL_LINK";
+    public static final String ENABLE_LIVE_CLASSES_WEBVIEW_SETTINGS = "ENABLE_LIVE_CLASSES_WEBVIEW_SETTINGS";
     private final static int FILE_CHOOSER_RESULT_CODE = 1;
 
     @Inject protected TestpressServiceProvider serviceProvider;
@@ -161,6 +166,10 @@ public class WebViewActivity extends BaseToolBarActivity {
 
         WebSettings webSettings = webView.getSettings();
         webSettings.setJavaScriptEnabled(true);
+        if (intent.getBooleanExtra(ENABLE_LIVE_CLASSES_WEBVIEW_SETTINGS, false)) {
+            webSettings.setDomStorageEnabled(true);
+            webSettings.setMediaPlaybackRequiresUserGesture(false);
+        }
         webSettings.setAllowFileAccess(true);
         webSettings.setSupportZoom(true);
         webSettings.setBuiltInZoomControls(true);
@@ -196,6 +205,10 @@ public class WebViewActivity extends BaseToolBarActivity {
 
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                if (getIntent().getBooleanExtra(ENABLE_LIVE_CLASSES_WEBVIEW_SETTINGS, false)
+                        && handleNativeContentDetailRedirect(url)) {
+                    return true;
+                }
                 if (allowExternalLink || isInstituteURL(url)) {
                     view.loadUrl(appendAppQueryParam(url));
                 } else {
@@ -294,6 +307,20 @@ public class WebViewActivity extends BaseToolBarActivity {
                 }
             }
         });
+    }
+
+    private boolean handleNativeContentDetailRedirect(String url) {
+        String contentId = LiveClassesContentRedirect.getContentId(
+                url, BuildConfig.BASE_URL, BuildConfig.WHITE_LABELED_HOST_URL);
+        if (contentId == null) {
+            return false;
+        }
+        TestpressSession session = TestpressSdk.getTestpressSession(WebViewActivity.this);
+        if (session == null) {
+            return false;
+        }
+        TestpressCourse.showContentDetail(WebViewActivity.this, contentId, session);
+        return true;
     }
 
     private Boolean isInstituteURL(String url){

@@ -143,6 +143,11 @@
             android:title="Share"
             app:showAsAction="always"/>
         <item
+            android:id="@+id/share_debug_logs"
+            android:icon="@drawable/outline_info_24"
+            android:title="@string/share_debug_logs"
+            app:showAsAction="never"/>
+        <item
             android:id="@+id/version_info"
             android:icon="@drawable/outline_info_24"
             android:title="Version:1.0.0"

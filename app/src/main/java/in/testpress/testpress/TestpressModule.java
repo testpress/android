@@ -19,6 +19,7 @@ import in.testpress.testpress.core.RestAdapterRequestInterceptor;
 import in.testpress.testpress.core.RestErrorHandler;
 import in.testpress.testpress.core.TestpressService;
 import in.testpress.testpress.core.UserAgentProvider;
+import in.testpress.testpress.util.DebugLogManager;
 import retrofit.RestAdapter;
 import retrofit.converter.GsonConverter;
 
@@ -91,6 +92,7 @@ public class TestpressModule {
                 .setErrorHandler(restErrorHandler)
                 .setRequestInterceptor(restRequestInterceptor)
                 .setLogLevel(RestAdapter.LogLevel.FULL)
+                .setLog(message -> DebugLogManager.log("Retrofit", message))
                 .setConverter(new GsonConverter(gson));
     }
 }

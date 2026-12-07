@@ -29,6 +29,7 @@
         android:textColor="@color/black"
         android:textSize="14sp"
         android:text="@string/no_internet"
+        android:textIsSelectable="true"
         android:gravity="center"/>
 
     <androidx.appcompat.widget.AppCompatButton
@@ -37,6 +38,26 @@
         android:id="@+id/retry_button"
         android:textSize="12sp"
         android:layout_gravity="center_horizontal"
+        />
+
+    <androidx.appcompat.widget.AppCompatButton
+        style="@style/Button"
+        android:id="@+id/share_logs_button"
+        android:text="@string/share_debug_logs"
+        android:textSize="@dimen/text_size_small"
+        android:layout_marginTop="@dimen/element_spacing_normal"
+        android:layout_gravity="center_horizontal"
+        android:visibility="gone"
+        />
+
+    <androidx.appcompat.widget.AppCompatButton
+        style="@style/Button"
+        android:id="@+id/copy_logs_button"
+        android:text="@string/copy_debug_logs"
+        android:textSize="@dimen/text_size_small"
+        android:layout_marginTop="@dimen/element_spacing_normal"
+        android:layout_gravity="center_horizontal"
+        android:visibility="gone"
         />
 
 </LinearLayout>

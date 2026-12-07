@@ -81,6 +81,8 @@ import in.testpress.testpress.ui.fragments.DashboardFragment;
 import in.testpress.testpress.ui.utils.HandleMainMenu;
 import in.testpress.testpress.util.AppChecker;
 import in.testpress.testpress.util.CommonUtils;
+import in.testpress.testpress.util.DebugLogManager;
+import in.testpress.testpress.util.DebugLogShareHelper;
 import in.testpress.testpress.util.DeviceBindingDialogs;
 import in.testpress.testpress.util.GCMPreference;
 import in.testpress.testpress.util.SafeAsyncTask;
@@ -113,6 +115,8 @@ public class MainActivity extends TestpressFragmentActivity {
     private TextView emptyTitleView;
     private TextView emptyDescView;
     private Button retryButton;
+    private Button shareLogsButton;
+    private Button copyLogsButton;
 
     private CoordinatorLayout coordinatorLayout;
     private RelativeLayout progressBarLayout;
@@ -196,6 +200,8 @@ public class MainActivity extends TestpressFragmentActivity {
         emptyTitleView = findViewById(R.id.empty_title);
         emptyDescView = findViewById(R.id.empty_description);
         retryButton = findViewById(R.id.retry_button);
+        shareLogsButton = findViewById(R.id.share_logs_button);
+        copyLogsButton = findViewById(R.id.copy_logs_button);
 
         coordinatorLayout = findViewById(R.id.coordinator_layout);
         progressBarLayout = findViewById(R.id.progressbar);
@@ -720,6 +726,11 @@ public class MainActivity extends TestpressFragmentActivity {
 
             @Override
             protected void onException(Exception exception) throws RuntimeException {
+                DebugLogManager.logError(
+                        "MainActivity",
+                        "fetchInstituteSettings failed (BASE_URL=" + BASE_URL + ")",
+                        exception
+                );
                 isInstituteSettingsFetchInProgress = false;
                 if (isFinishing() || isDestroyed()) {
                     refreshSettingsAfterCurrentFetch = false;
@@ -733,18 +744,38 @@ public class MainActivity extends TestpressFragmentActivity {
                 if (mInstituteSettings != null) {
                     return;
                 }
-                if (exception.getCause() instanceof IOException) {
-                    setEmptyText(R.string.network_error, R.string.no_internet_try_again,
-                            R.drawable.ic_error_outline_black_18dp);
-                } else {
-                    setEmptyText(R.string.network_error, R.string.try_after_sometime,
-                            R.drawable.ic_error_outline_black_18dp);
+                int baseMessageRes = (exception.getCause() instanceof IOException)
+                        ? R.string.no_internet_try_again
+                        : R.string.try_after_sometime;
+                setEmptyText(R.string.network_error, baseMessageRes,
+                        R.drawable.ic_error_outline_black_18dp);
+                String errorSummary = DebugLogManager.formatShortSummary(exception);
+                if (!errorSummary.isEmpty()) {
+                    emptyDescView.setText(getString(
+                            R.string.network_error_with_details,
+                            getString(baseMessageRes),
+                            errorSummary
+                    ));
+                }
+                if (shareLogsButton != null) {
+                    shareLogsButton.setVisibility(View.VISIBLE);
+                    shareLogsButton.setOnClickListener(v -> DebugLogShareHelper.shareLogs(MainActivity.this));
+                }
+                if (copyLogsButton != null) {
+                    copyLogsButton.setVisibility(View.VISIBLE);
+                    copyLogsButton.setOnClickListener(v -> DebugLogShareHelper.copyLogsToClipboard(MainActivity.this));
                 }
                 progressBarLayout.setVisibility(View.GONE);
                 retryButton.setOnClickListener(new View.OnClickListener() {
                     @Override
                     public void onClick(View v) {
                         emptyView.setVisibility(View.GONE);
+                        if (shareLogsButton != null) {
+                            shareLogsButton.setVisibility(View.GONE);
+                        }
+                        if (copyLogsButton != null) {
+                            copyLogsButton.setVisibility(View.GONE);
+                        }
                         fetchInstituteSettings();
                     }
                 });
@@ -834,6 +865,7 @@ public class MainActivity extends TestpressFragmentActivity {
 
             @Override
             protected void onException(final Exception e) throws RuntimeException {
+                DebugLogManager.logError("MainActivity", "checkUpdate failed", e);
                 fetchInstituteSettings();
             }
 

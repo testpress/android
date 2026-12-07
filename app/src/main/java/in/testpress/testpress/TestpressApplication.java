@@ -20,6 +20,7 @@ import in.testpress.testpress.models.InstituteSettingsDao;
 import static in.testpress.testpress.BuildConfig.BASE_URL;
 import in.testpress.testpress.util.ActivityLifecycleCallbacksKt;
 import in.testpress.testpress.util.ApplicationKt;
+import in.testpress.testpress.util.DebugLogManager;
 import in.testpress.testpress.util.NotificationHelper;
 
 public class TestpressApplication extends Application {
@@ -47,6 +48,7 @@ public class TestpressApplication extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
+        DebugLogManager.init(this);
 
         instance = this;
 

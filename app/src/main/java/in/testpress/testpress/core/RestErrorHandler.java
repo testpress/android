@@ -18,6 +18,7 @@ import com.squareup.otto.Bus;
 import in.testpress.testpress.events.UnAuthorizedUserErrorEvent;
 import in.testpress.testpress.models.TestpressApiErrorResponse;
 import in.testpress.testpress.models.TestpressApiResponse;
+import in.testpress.testpress.util.DebugLogManager;
 import retrofit.ErrorHandler;
 import retrofit.RetrofitError;
 
@@ -36,6 +37,12 @@ public class RestErrorHandler implements ErrorHandler {
     @Override
     public Throwable handleError(RetrofitError cause) {
         if(cause != null) {
+            Integer status = cause.getResponse() != null ? cause.getResponse().getStatus() : null;
+            DebugLogManager.logError(
+                    "RestErrorHandler",
+                    "RetrofitError kind=" + cause.getKind() + ", status=" + status + ", url=" + cause.getUrl(),
+                    cause
+            );
             if (cause.isNetworkError()) {
                 bus.post(new NetworkErrorEvent(cause));
             } else if (isUnAuthorized(cause)) {
@@ -85,7 +92,7 @@ public class RestErrorHandler implements ErrorHandler {
     private boolean isUnAuthorized(RetrofitError cause) {
         boolean authFailed = false;
 
-        if(cause.getResponse().getStatus() == HTTP_NOT_FOUND) {
+        if(cause.getResponse() != null && cause.getResponse().getStatus() == HTTP_NOT_FOUND) {
             final ApiError err = (ApiError) cause.getBodyAs(ApiError.class);
             if(err != null && err.getCode() == INVALID_LOGIN_PARAMETERS) {
                 authFailed = true;
@@ -96,6 +103,6 @@ public class RestErrorHandler implements ErrorHandler {
     }
 
     private boolean isUnAuthorizedUser(RetrofitError cause) {
-        return cause.getResponse().getStatus() == 401;
+        return cause.getResponse() != null && cause.getResponse().getStatus() == 401;
     }
 }

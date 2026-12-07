@@ -29,6 +29,7 @@ import in.testpress.testpress.ui.MainActivity;
 import in.testpress.testpress.ui.PostsListActivity;
 import in.testpress.testpress.ui.ProfileDetailsActivity;
 import in.testpress.testpress.util.CommonUtils;
+import in.testpress.testpress.util.DebugLogShareHelper;
 import in.testpress.testpress.util.SafeAsyncTask;
 import in.testpress.testpress.util.UIUtils;
 import in.testpress.ui.UserDevicesActivity;
@@ -45,6 +46,7 @@ import static in.testpress.testpress.core.Constants.Http.URL_PRIVACY_POLICY_FLAG
 import static in.testpress.testpress.core.Constants.Http.URL_STUDENT_REPORT_FLAG;
 
 import java.util.HashMap;
+import java.util.List;
 
 public class HandleMainMenu {
     private Activity activity;
@@ -61,9 +63,10 @@ public class HandleMainMenu {
         DaoSession daoSession =
                 ((TestpressApplication) activity.getApplicationContext()).getDaoSession();
         InstituteSettingsDao instituteSettingsDao = daoSession.getInstituteSettingsDao();
-        instituteSettings = instituteSettingsDao.queryBuilder()
+        List<InstituteSettings> settingsList = instituteSettingsDao.queryBuilder()
                 .where(InstituteSettingsDao.Properties.BaseUrl.eq(BASE_URL))
-                .list().get(0);
+                .list();
+        instituteSettings = settingsList.isEmpty() ? null : settingsList.get(0);
 
         AccountManager manager = (AccountManager) activity.getSystemService(Context.ACCOUNT_SERVICE);
         account = manager.getAccountsByType(APPLICATION_ID);
@@ -119,6 +122,7 @@ public class HandleMainMenu {
         menuActions.put(R.id.live_lectures_cat, () -> openCakingExternalURL("CAT", "/external_site/?endpoint=cat/40-days-challenge"));
         menuActions.put(R.id.live_lectures_non_cat, () -> openCakingExternalURL("NON-CAT", "/external_site/?endpoint=noncat/non-cat-40-days-challenge"));
         menuActions.put(R.id.live_lectures_gd_watpi, () -> openCakingExternalURL("GD WATPI", "/external_site/?endpoint=gdwatpi/todays-classes"));
+        menuActions.put(R.id.share_debug_logs, () -> DebugLogShareHelper.shareLogs(activity));
     }
 
     public void handleMenuOptionClick(int itemId) {

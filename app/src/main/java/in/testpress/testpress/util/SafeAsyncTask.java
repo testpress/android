@@ -226,6 +226,7 @@ public abstract class SafeAsyncTask<ResultT> implements Callable<ResultT> {
                 stack.addAll(Arrays.asList(parent.launchLocation));
                 e.setStackTrace(stack.toArray(new StackTraceElement[stack.size()]));
             }
+            DebugLogManager.logError("SafeAsyncTask", "Background task failed", e);
             postToUiThreadAndWait(new Callable<Object>() {
                 public Object call() throws Exception {
                     if (e instanceof InterruptedException || e instanceof InterruptedIOException)
@@ -243,6 +244,7 @@ public abstract class SafeAsyncTask<ResultT> implements Callable<ResultT> {
                 stack.addAll(Arrays.asList(parent.launchLocation));
                 e.setStackTrace(stack.toArray(new StackTraceElement[stack.size()]));
             }
+            DebugLogManager.logError("SafeAsyncTask", "Background task threw Throwable", e);
             postToUiThreadAndWait(new Callable<Object>() {
                 public Object call() throws Exception {
                     parent.onThrowable(e);

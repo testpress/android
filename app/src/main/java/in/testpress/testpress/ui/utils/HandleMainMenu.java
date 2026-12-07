@@ -122,7 +122,7 @@ public class HandleMainMenu {
         menuActions.put(R.id.live_lectures_cat, () -> openCakingExternalURL("CAT", "/external_site/?endpoint=cat/40-days-challenge"));
         menuActions.put(R.id.live_lectures_non_cat, () -> openCakingExternalURL("NON-CAT", "/external_site/?endpoint=noncat/non-cat-40-days-challenge"));
         menuActions.put(R.id.live_lectures_gd_watpi, () -> openCakingExternalURL("GD WATPI", "/external_site/?endpoint=gdwatpi/todays-classes"));
-        menuActions.put(R.id.share_debug_logs, () -> DebugLogShareHelper.shareLogs(activity));
+        menuActions.put(R.id.share_debug_logs, () -> DebugLogShareHelper.showLogsDialog(activity));
     }
 
     public void handleMenuOptionClick(int itemId) {

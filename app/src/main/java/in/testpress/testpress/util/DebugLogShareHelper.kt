@@ -5,15 +5,55 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.graphics.Typeface
+import android.widget.ScrollView
+import android.widget.TextView
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
+import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import `in`.testpress.testpress.BuildConfig
 import `in`.testpress.testpress.R
 
 /**
- * UI helper for sharing or copying collected diagnostic logs without leaking an Activity context.
+ * UI helper for viewing, sharing, or copying collected diagnostic logs without leaking an Activity context.
  */
 object DebugLogShareHelper {
+
+    @JvmStatic
+    fun showLogsDialog(activity: Activity) {
+        if (activity.isFinishing || activity.isDestroyed) {
+            return
+        }
+        val logText = DebugLogManager.getLogText().ifBlank {
+            activity.getString(R.string.debug_logs_unavailable)
+        }
+        val padding = activity.resources.getDimensionPixelSize(R.dimen.debug_logs_dialog_padding)
+        val scrollView = ScrollView(activity).apply {
+            setPadding(padding, padding, padding, padding)
+        }
+        val textView = TextView(activity).apply {
+            text = logText
+            typeface = Typeface.MONOSPACE
+            textSize = 11f
+            setTextColor(ContextCompat.getColor(activity, R.color.black))
+            setTextIsSelectable(true)
+        }
+        scrollView.addView(textView)
+        scrollView.post { scrollView.fullScroll(ScrollView.FOCUS_DOWN) }
+
+        AlertDialog.Builder(activity)
+            .setTitle(R.string.debug_logs_dialog_title)
+            .setView(scrollView)
+            .setPositiveButton(R.string.share_debug_logs) { _, _ ->
+                shareLogs(activity)
+            }
+            .setNeutralButton(R.string.copy_debug_logs) { _, _ ->
+                copyLogsToClipboard(activity)
+            }
+            .setNegativeButton(R.string.close, null)
+            .show()
+    }
 
     @JvmStatic
     fun shareLogs(activity: Activity) {

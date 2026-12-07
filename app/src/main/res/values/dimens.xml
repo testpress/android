@@ -46,4 +46,9 @@
     <dimen name="text_margin">16dp</dimen>
     <dimen name="input_height">60dp</dimen>
     <dimen name="tab_input_width">400dp</dimen>
+    <dimen name="debug_logs_button_margin_end">16dp</dimen>
+    <dimen name="debug_logs_button_margin_bottom">72dp</dimen>
+    <dimen name="debug_logs_button_padding_horizontal">12dp</dimen>
+    <dimen name="debug_logs_button_padding_vertical">6dp</dimen>
+    <dimen name="debug_logs_dialog_padding">16dp</dimen>
 </resources>

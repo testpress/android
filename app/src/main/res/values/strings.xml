@@ -202,6 +202,9 @@
     <string name="chat_with_us">Chat with Us</string>
     <string name="share_debug_logs">Share Debug Logs</string>
     <string name="copy_debug_logs">Copy Debug Logs</string>
+    <string name="view_debug_logs">Logs</string>
+    <string name="debug_logs_dialog_title">Device Debug Logs</string>
+    <string name="close">Close</string>
     <string name="debug_logs_copied">Debug logs copied to clipboard</string>
     <string name="debug_logs_unavailable">No debug logs available yet</string>
     <string name="share_debug_logs_subject">Testpress Android Debug Logs</string>

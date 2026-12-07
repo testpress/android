@@ -20,6 +20,7 @@ import `in`.testpress.testpress.ui.fragments.PhoneAuthenticationFragment
 import `in`.testpress.testpress.ui.fragments.UsernameAuthentication
 import `in`.testpress.testpress.ui.view.LoadingDialog
 import `in`.testpress.testpress.util.CommonUtils
+import `in`.testpress.testpress.util.DebugLogManager
 import `in`.testpress.testpress.util.GCMPreference
 import `in`.testpress.testpress.util.UIUtils
 import `in`.testpress.testpress.viewmodel.LoginViewModel
@@ -111,7 +112,14 @@ class LoginActivityV2: ActionBarAccountAuthenticatorActivity(), LoginNavigationI
                         goToUsernameAuthentication()
                     }
                 }
-                Status.ERROR -> loadingDialog.hideDialog()
+                Status.ERROR -> {
+                    loadingDialog.hideDialog()
+                    DebugLogManager.logError(
+                        "LoginActivityV2",
+                        "getInstituteSettings failed (BASE_URL=${BuildConfig.BASE_URL})",
+                        resource.exception
+                    )
+                }
             }
         })
     }

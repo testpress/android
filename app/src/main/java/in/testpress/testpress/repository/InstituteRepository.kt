@@ -12,6 +12,7 @@ import `in`.testpress.testpress.models.InstituteSettings
 import `in`.testpress.testpress.models.pojo.GenerateOTPResponse
 import `in`.testpress.testpress.models.pojo.OTPLoginResponse
 import `in`.testpress.testpress.network.AppNetwork
+import `in`.testpress.testpress.util.DebugLogManager
 import android.content.Context
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
@@ -58,6 +59,7 @@ class InstituteRepository(val context: Context, val testpressService: TestpressS
                 }
 
                 override fun onException(exception: TestpressException?) {
+                    DebugLogManager.logError("InstituteRepository", "requestOTP failed", exception)
                     val data = exception?.getErrorBodyAs(
                         exception.response, GenerateOTPResponse::class.java
                     )
@@ -78,6 +80,7 @@ class InstituteRepository(val context: Context, val testpressService: TestpressS
                 }
 
                 override fun onException(exception: TestpressException?) {
+                    DebugLogManager.logError("InstituteRepository", "verifyOTP failed", exception)
                     val data:OTPLoginResponse? = try {
                         exception?.getErrorBodyAs(
                             exception.response, OTPLoginResponse::class.java

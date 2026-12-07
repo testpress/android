@@ -14,6 +14,7 @@ val activityLifecycleCallbacks = object : Application.ActivityLifecycleCallbacks
     override fun onActivityStarted(activity: Activity) {}
     override fun onActivityResumed(activity: Activity) {
         DebugLogManager.log("Lifecycle", "onResumed: ${activity.javaClass.simpleName}")
+        DebugLogOverlay.attach(activity)
     }
     override fun onActivityPaused(activity: Activity) {}
     override fun onActivityStopped(activity: Activity) {}

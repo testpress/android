@@ -26,6 +26,7 @@ import in.testpress.testpress.models.InstituteSettings;
 import in.testpress.testpress.models.InstituteSettingsDao;
 import in.testpress.testpress.ui.SSOWebViewRedirectActivity;
 import in.testpress.testpress.ui.MainActivity;
+import in.testpress.testpress.ui.WebViewActivity;
 import in.testpress.testpress.ui.PostsListActivity;
 import in.testpress.testpress.ui.ProfileDetailsActivity;
 import in.testpress.testpress.util.CommonUtils;
@@ -47,6 +48,8 @@ import static in.testpress.testpress.core.Constants.Http.URL_STUDENT_REPORT_FLAG
 import java.util.HashMap;
 
 public class HandleMainMenu {
+    private static final String LIVE_CLASSES_NEXT_PATH = "/events/live-classes-list/?testpress_app=android";
+
     private Activity activity;
     private TestpressServiceProvider serviceProvider;
     private InstituteSettings instituteSettings;
@@ -95,6 +98,7 @@ public class HandleMainMenu {
             intent.putExtra(SSOWebViewRedirectActivity.EXTRA_NEXT_PATH, "/tickets/mobile/?testpress_app=android");
             activity.startActivity(intent);
         });
+        menuActions.put(R.id.live_classes, this::launchLiveClassesActivity);
         menuActions.put(R.id.offline_exam_list, this::launchOfflineExamListActivity);
         menuActions.put(R.id.discussions, () -> {
             String label = instituteSettings.getForumLabel();
@@ -245,6 +249,15 @@ public class HandleMainMenu {
 
     private void launchOfflineExamListActivity() {
         activity.startActivity(new Intent(activity, OfflineExamListActivity.class));
+    }
+
+    private void launchLiveClassesActivity() {
+        Intent intent = new Intent(activity, SSOWebViewRedirectActivity.class);
+        intent.putExtra(SSOWebViewRedirectActivity.EXTRA_TITLE, activity.getString(R.string.live_classes));
+        intent.putExtra(SSOWebViewRedirectActivity.EXTRA_NEXT_PATH, LIVE_CLASSES_NEXT_PATH);
+        intent.putExtra(SSOWebViewRedirectActivity.EXTRA_ALLOW_EXTERNAL, true);
+        intent.putExtra(WebViewActivity.ENABLE_LIVE_CLASSES_WEBVIEW_SETTINGS, true);
+        activity.startActivity(intent);
     }
 
     private void openCakingExternalURL(String title, String url) {

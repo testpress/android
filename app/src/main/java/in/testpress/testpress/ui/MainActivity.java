@@ -368,6 +368,11 @@ public class MainActivity extends TestpressFragmentActivity {
         AccountManager manager = (AccountManager) this.getSystemService(Context.ACCOUNT_SERVICE);
         Account[] account = manager.getAccountsByType(APPLICATION_ID);
         final boolean isUserAuthenticated = account.length > 0;
+        MenuItem liveClassesItem = menu.findItem(R.id.live_classes);
+        if (liveClassesItem != null) {
+            liveClassesItem.setVisible(isUserAuthenticated && mInstituteSettings != null
+                    && Boolean.TRUE.equals(mInstituteSettings.getIsFermionConfigured()));
+        }
         if (!isUserAuthenticated) {
             menu.findItem(R.id.logout).setVisible(false);
             menu.findItem(R.id.login_activity).setVisible(false);

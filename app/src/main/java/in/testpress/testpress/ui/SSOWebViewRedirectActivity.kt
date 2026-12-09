@@ -87,6 +87,10 @@ class SSOWebViewRedirectActivity: TestpressFragmentActivity(), EmptyViewListener
         webviewIntent.putExtra(WebViewActivity.SHOW_LOADING, false)
         webviewIntent.putExtra(WebViewActivity.ALLOW_EXTERNAL_LINK, allowExternal)
         webviewIntent.putExtra(
+            WebViewActivity.ENABLE_LIVE_CLASSES_WEBVIEW_SETTINGS,
+            intent.getBooleanExtra(WebViewActivity.ENABLE_LIVE_CLASSES_WEBVIEW_SETTINGS, false)
+        )
+        webviewIntent.putExtra(
             WebViewActivity.URL_TO_OPEN,
             BuildConfig.WHITE_LABELED_HOST_URL + ssoLink?.ssoUrl + "&next=" + encodedNextPath
         )

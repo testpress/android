@@ -7,6 +7,9 @@ import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import `in`.testpress.testpress.databinding.ItemAnnouncementRowBinding
 import `in`.testpress.testpress.models.pojo.AnnouncementSummary
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 class AnnouncementAdapter(
     private val onViewAnnouncement: (AnnouncementSummary) -> Unit
@@ -35,10 +38,18 @@ class AnnouncementAdapter(
     ) : RecyclerView.ViewHolder(binding.root) {
         fun bind(item: AnnouncementSummary, serialNumber: Int) {
             binding.announcementSerialNumber.text = serialNumber.toString()
-            binding.announcementDate.text = item.created.orEmpty()
+            binding.announcementDate.text = formatDate(item.created)
             binding.announcementSubject.text = item.subject.orEmpty()
             binding.announcementAction.setOnClickListener { onViewAnnouncement(item) }
         }
+    }
+
+    private fun formatDate(value: String?): String {
+        val created = value.orEmpty()
+        val datePart = Regex("^\\d{4}-\\d{2}-\\d{2}").find(created)?.value ?: return created
+        return runCatching {
+            LocalDate.parse(datePart).format(DateTimeFormatter.ofPattern("dd MMM yyyy", Locale.getDefault()))
+        }.getOrDefault(datePart)
     }
 
     companion object {

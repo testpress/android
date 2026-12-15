@@ -25,6 +25,7 @@ import in.testpress.testpress.ui.MainMenuFragment;
 import in.testpress.testpress.ui.OrdersListActivity;
 import in.testpress.testpress.ui.OrdersListFragment;
 import in.testpress.testpress.ui.PerformanceResultsActivity;
+import in.testpress.testpress.ui.AnnouncementActivity;
 import in.testpress.testpress.ui.PostActivity;
 import in.testpress.testpress.ui.PostsListFragment;
 import in.testpress.testpress.ui.ProfileDetailsActivity;
@@ -80,4 +81,5 @@ public interface AppComponent {
     void inject(TestpressActivity testpressActivity);
     void inject(DeviceNotAllowedActivity deviceNotAllowedActivity);
     void inject(PerformanceResultsActivity performanceResultsActivity);
+    void inject(AnnouncementActivity announcementActivity);
 }

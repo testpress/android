@@ -30,6 +30,7 @@ import in.testpress.testpress.models.InstituteSettingsDao;
 import in.testpress.testpress.ui.SSOWebViewRedirectActivity;
 import in.testpress.testpress.ui.MainActivity;
 import in.testpress.testpress.ui.PerformanceResultsActivity;
+import in.testpress.testpress.ui.AnnouncementActivity;
 import in.testpress.testpress.ui.WebViewActivity;
 import in.testpress.testpress.ui.PostsListActivity;
 import in.testpress.testpress.ui.ProfileDetailsActivity;
@@ -128,6 +129,7 @@ public class HandleMainMenu {
         });
         menuActions.put(R.id.student_report, this::launchStudentReportActivity);
         menuActions.put(R.id.exam_results, this::launchPerformanceResultsActivity);
+        menuActions.put(R.id.notification, this::launchAnnouncementActivity);
         menuActions.put(R.id.daily_questions, this::openDailyQuestions);
         menuActions.put(R.id.custom_test, this::launchCustomTestActivity);
         menuActions.put(R.id.chat_with_us, this::openStudentMessaging);
@@ -276,6 +278,10 @@ public class HandleMainMenu {
 
     private void launchOfflineExamListActivity() {
         activity.startActivity(new Intent(activity, OfflineExamListActivity.class));
+    }
+
+    private void launchAnnouncementActivity() {
+        activity.startActivity(new Intent(activity, AnnouncementActivity.class));
     }
 
     private void launchPerformanceResultsActivity() {

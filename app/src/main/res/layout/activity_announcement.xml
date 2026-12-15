@@ -105,8 +105,10 @@
                 <TextView
                     android:id="@+id/announcement_empty"
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
                     android:gravity="center"
+                    android:padding="16dp"
                     android:text="@string/announcement_empty"
                     android:textColor="@color/exam_result_cell_text"
                     android:textSize="16sp"

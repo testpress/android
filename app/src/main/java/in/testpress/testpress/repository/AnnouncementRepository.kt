@@ -138,7 +138,7 @@ class AnnouncementRepository(
 
     companion object {
         private const val TAG = "AnnouncementRepository"
-        const val DEFAULT_PAGE_LENGTH = 10
+        const val DEFAULT_PAGE_LENGTH = 20
         const val MAX_PAGE_LENGTH = 100
         const val DEFAULT_DAYS = 90
     }

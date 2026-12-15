@@ -34,7 +34,7 @@ class AnnouncementActivity : AppCompatActivity() {
 
     private lateinit var viewModel: AnnouncementViewModel
     private lateinit var adapter: AnnouncementAdapter
-    private var pageLength = AnnouncementRepository.MAX_PAGE_LENGTH
+    private var pageLength = AnnouncementRepository.DEFAULT_PAGE_LENGTH
     private var detailProgressDialog: AlertDialog? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {

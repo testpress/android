@@ -1,6 +1,7 @@
 package `in`.testpress.testpress.repository
 
 import android.content.Context
+import android.util.Log
 import androidx.annotation.StringRes
 import `in`.testpress.testpress.R
 import `in`.testpress.testpress.models.pojo.AnnouncementDetailData
@@ -12,6 +13,7 @@ import `in`.testpress.testpress.network.AnnouncementApiService
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
+import java.io.IOException
 import java.util.concurrent.ConcurrentHashMap
 
 sealed class AnnouncementApiState<out T> {
@@ -120,15 +122,22 @@ class AnnouncementRepository(
             override fun onFailure(call: Call<PerformanceApiResponse<T>>, t: Throwable) {
                 pendingCalls.remove(call)
                 if (call.isCanceled) return
-                onResult(AnnouncementApiState.Error(
-                    message = t.message,
-                    messageRes = if (t.message.isNullOrBlank()) R.string.announcement_error_network else null
-                ))
+                Log.e(TAG, "Announcement API request failed", t)
+                onResult(
+                    AnnouncementApiState.Error(
+                        messageRes = if (t is IOException) {
+                            R.string.announcement_error_network
+                        } else {
+                            R.string.announcement_error_generic
+                        }
+                    )
+                )
             }
         })
     }
 
     companion object {
+        private const val TAG = "AnnouncementRepository"
         const val DEFAULT_PAGE_LENGTH = 10
         const val MAX_PAGE_LENGTH = 100
         const val DEFAULT_DAYS = 90

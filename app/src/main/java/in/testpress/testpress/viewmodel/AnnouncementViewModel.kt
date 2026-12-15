@@ -38,6 +38,7 @@ class AnnouncementViewModel(
     private var totalPagesValue = 1
     private var requestedPage = 1
     private var isFetchingPage = false
+    private var listRequestVersion = 0L
 
     private val _currentPage = MutableLiveData(1)
     val currentPage: LiveData<Int> = _currentPage
@@ -46,8 +47,15 @@ class AnnouncementViewModel(
     val totalPages: LiveData<Int> = _totalPages
 
     fun initialize(studentNo: String, length: Int = AnnouncementRepository.DEFAULT_PAGE_LENGTH) {
+        val normalizedLength = length.coerceIn(1, AnnouncementRepository.MAX_PAGE_LENGTH)
+        if (this.studentNo.isNotBlank() && this.studentNo == studentNo && pageLength == normalizedLength) {
+            // Preserve the current page and in-flight request when the Activity is recreated.
+            return
+        }
+
+        listRequestVersion++
         this.studentNo = studentNo
-        pageLength = length.coerceIn(1, AnnouncementRepository.MAX_PAGE_LENGTH)
+        pageLength = normalizedLength
         currentPageValue = 0
         totalPagesValue = 1
         requestedPage = 1
@@ -58,6 +66,7 @@ class AnnouncementViewModel(
     }
 
     fun setFilters(days: Int = this.days, unreadOnly: Boolean = this.unreadOnly) {
+        listRequestVersion++
         this.days = days.coerceAtLeast(0)
         this.unreadOnly = unreadOnly
         currentPageValue = 0
@@ -88,6 +97,7 @@ class AnnouncementViewModel(
     }
 
     fun loadAnnouncement(id: String) {
+        if (_detailState.value is AnnouncementApiState.Loading) return
         if (studentNo.isBlank()) {
             _detailState.value = AnnouncementApiState.Error(messageRes = R.string.announcement_error_student_missing)
             return
@@ -111,6 +121,7 @@ class AnnouncementViewModel(
     }
 
     override fun onCleared() {
+        listRequestVersion++
         repository.cancelPendingRequests()
         super.onCleared()
     }
@@ -121,6 +132,7 @@ class AnnouncementViewModel(
             return
         }
         requestedPage = page
+        val requestVersion = ++listRequestVersion
         isFetchingPage = true
         repository.fetchAnnouncements(
             studentNo = studentNo,
@@ -129,6 +141,7 @@ class AnnouncementViewModel(
             days = days,
             unread = unreadOnly
         ) { state ->
+            if (requestVersion != listRequestVersion) return@fetchAnnouncements
             isFetchingPage = state is AnnouncementApiState.Loading
             _listState.value = state
             if (state is AnnouncementApiState.Success) {

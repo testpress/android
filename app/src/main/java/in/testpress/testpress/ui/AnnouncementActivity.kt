@@ -13,7 +13,8 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.Toolbar
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
-import `in`.testpress.testpress.BuildConfig
+import androidx.recyclerview.widget.RecyclerView
+import `in`.testpress.testpress.BuildConfig.APPLICATION_ID
 import `in`.testpress.testpress.R
 import `in`.testpress.testpress.TestpressApplication
 import `in`.testpress.testpress.models.pojo.AnnouncementDetailData
@@ -48,7 +49,7 @@ class AnnouncementActivity : AppCompatActivity() {
         )[AnnouncementViewModel::class.java]
 
         adapter = AnnouncementAdapter(::onAnnouncementSelected)
-        findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.announcement_list).apply {
+        findViewById<RecyclerView>(R.id.announcement_list).apply {
             layoutManager = LinearLayoutManager(this@AnnouncementActivity)
             adapter = this@AnnouncementActivity.adapter
         }
@@ -207,10 +208,8 @@ class AnnouncementActivity : AppCompatActivity() {
     }
 
     private fun getStudentNo(): String {
-        return runCatching {
-            val accountManager = getSystemService(Context.ACCOUNT_SERVICE) as AccountManager
-            val accounts: Array<Account> = accountManager.getAccountsByType(BuildConfig.APPLICATION_ID)
-            accounts.firstOrNull()?.name.orEmpty()
-        }.getOrDefault("")
+        val manager = getSystemService(Context.ACCOUNT_SERVICE) as AccountManager
+        val accounts: Array<Account> = manager.getAccountsByType(APPLICATION_ID)
+        return accounts.firstOrNull()?.name ?: ""
     }
 }

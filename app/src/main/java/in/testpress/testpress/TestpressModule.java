@@ -25,6 +25,8 @@ import in.testpress.testpress.core.UserAgentProvider;
 import in.testpress.testpress.models.pojo.PerformanceValue;
 import in.testpress.testpress.models.pojo.PerformanceValueDeserializer;
 import in.testpress.testpress.network.PerformanceAnalysisApiService;
+import in.testpress.testpress.network.AnnouncementApiService;
+import in.testpress.testpress.repository.AnnouncementRepository;
 import in.testpress.testpress.repository.PerformanceAnalysisRepository;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
@@ -37,6 +39,7 @@ import static in.testpress.testpress.BuildConfig.BASE_URL;
 import static in.testpress.testpress.network.PerformanceAnalysisApiServiceKt.PERFORMANCE_ANALYSIS_API_KEY;
 import static in.testpress.testpress.network.PerformanceAnalysisApiServiceKt.PERFORMANCE_ANALYSIS_API_KEY_HEADER;
 import static in.testpress.testpress.network.PerformanceAnalysisApiServiceKt.PERFORMANCE_ANALYSIS_BASE_URL;
+import static in.testpress.testpress.network.AnnouncementApiServiceKt.ANNOUNCEMENT_API_BASE_URL;
 
 /**
  * Dagger module for setting up provides statements.
@@ -117,11 +120,11 @@ public class TestpressModule {
 
     @Singleton
     @Provides
-    PerformanceAnalysisApiService providePerformanceAnalysisApiService(
-            @Named("performanceAnalysisApiKey") String apiKey,
-            Gson gson
+    @Named("brilliantPalaOkHttpClient")
+    OkHttpClient provideBrilliantPalaOkHttpClient(
+            @Named("performanceAnalysisApiKey") String apiKey
     ) {
-        OkHttpClient okHttpClient = new OkHttpClient.Builder()
+        return new OkHttpClient.Builder()
                 .connectTimeout(30, TimeUnit.SECONDS)
                 .readTimeout(30, TimeUnit.SECONDS)
                 .addInterceptor(chain -> {
@@ -131,13 +134,42 @@ public class TestpressModule {
                     return chain.proceed(request);
                 })
                 .build();
+    }
 
+    @Singleton
+    @Provides
+    PerformanceAnalysisApiService providePerformanceAnalysisApiService(
+            @Named("brilliantPalaOkHttpClient") OkHttpClient okHttpClient,
+            Gson gson
+    ) {
         return new Retrofit.Builder()
                 .baseUrl(PERFORMANCE_ANALYSIS_BASE_URL)
                 .client(okHttpClient)
                 .addConverterFactory(GsonConverterFactory.create(gson))
                 .build()
                 .create(PerformanceAnalysisApiService.class);
+    }
+
+    @Singleton
+    @Provides
+    AnnouncementApiService provideAnnouncementApiService(
+            @Named("brilliantPalaOkHttpClient") OkHttpClient okHttpClient,
+            Gson gson
+    ) {
+        return new Retrofit.Builder()
+                .baseUrl(ANNOUNCEMENT_API_BASE_URL)
+                .client(okHttpClient)
+                .addConverterFactory(GsonConverterFactory.create(gson))
+                .build()
+                .create(AnnouncementApiService.class);
+    }
+
+    @Provides
+    AnnouncementRepository provideAnnouncementRepository(
+            AnnouncementApiService service,
+            @Named("performanceAnalysisApiKey") String apiKey
+    ) {
+        return new AnnouncementRepository(service, apiKey);
     }
 
     @Provides

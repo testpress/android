@@ -273,6 +273,13 @@
             android:exported="false"
             android:label="@string/performance_results_title"/>
 
+        <activity
+            android:name=".ui.AnnouncementActivity"
+            android:theme="@style/AppTheme"
+            android:configChanges="orientation|keyboardHidden|screenSize"
+            android:exported="false"
+            android:label="@string/announcement_title" />
+
     </application>
 
 </manifest>

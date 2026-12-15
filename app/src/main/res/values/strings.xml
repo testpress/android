@@ -444,7 +444,7 @@
     <string name="announcement_error_missing_data">Announcement data is missing from the server response.</string>
     <string name="announcement_error_missing_api_key">Brilliant Pala API key is not configured.</string>
     <string name="announcement_error_student_missing">Student details not found. Please log in again.</string>
-    <string name="notification_navigation">Notification</string>
+    <string name="notification_navigation">Announcement</string>
     <string name="announcement_title">Announcement</string>
     <string name="announcement_column_sno">S.No.</string>
     <string name="announcement_column_date">Date</string>

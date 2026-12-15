@@ -196,10 +196,8 @@ class AnnouncementActivity : AppCompatActivity() {
         }
         val scrollView = ScrollView(this).apply { addView(content) }
         val title = detail.subject.orEmpty().ifBlank { getString(R.string.announcement_title) }
-        val date = detail.created.orEmpty()
-        val message = if (date.isBlank()) title else "$title\n$date"
         AlertDialog.Builder(this)
-            .setTitle(message)
+            .setTitle(title)
             .setView(scrollView)
             .setPositiveButton(R.string.announcement_close, null)
             .show()

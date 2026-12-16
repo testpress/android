@@ -4,7 +4,6 @@ import android.accounts.Account
 import android.accounts.AccountManager
 import android.content.Context
 import android.os.Bundle
-import android.text.method.LinkMovementMethod
 import android.view.View
 import android.widget.ScrollView
 import android.widget.TextView
@@ -188,9 +187,6 @@ class AnnouncementActivity : AppCompatActivity() {
         val content = TextView(this).apply {
             setText(AnnouncementHtmlRenderer.render(detail.htmlMessage))
             setTextColor(getColor(R.color.exam_result_cell_text))
-            movementMethod = LinkMovementMethod.getInstance()
-            linksClickable = true
-            setLinkTextColor(getColor(R.color.primary))
             textSize = 15f
             setPadding(20, 12, 20, 12)
         }

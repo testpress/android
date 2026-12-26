@@ -166,7 +166,7 @@ public class WebViewActivity extends BaseToolBarActivity {
 
         WebSettings webSettings = webView.getSettings();
         webSettings.setJavaScriptEnabled(true);
-        if (intent.getBooleanExtra(ENABLE_LIVE_CLASSES_WEBVIEW_SETTINGS, false)) {
+        if (isLiveClassesWebViewSettingsEnabled()) {
             webSettings.setDomStorageEnabled(true);
             webSettings.setMediaPlaybackRequiresUserGesture(false);
         }
@@ -205,7 +205,7 @@ public class WebViewActivity extends BaseToolBarActivity {
 
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, String url) {
-                if (getIntent().getBooleanExtra(ENABLE_LIVE_CLASSES_WEBVIEW_SETTINGS, false)
+                if (isLiveClassesWebViewSettingsEnabled()
                         && handleNativeContentDetailRedirect(url)) {
                     return true;
                 }

@@ -166,7 +166,7 @@ public class WebViewActivity extends BaseToolBarActivity {
 
         WebSettings webSettings = webView.getSettings();
         webSettings.setJavaScriptEnabled(true);
-        if (intent.getBooleanExtra(ENABLE_LIVE_CLASSES_WEBVIEW_SETTINGS, false)) {
+        if (isLiveClassesWebViewSettingsEnabled()) {
             webSettings.setDomStorageEnabled(true);
             webSettings.setMediaPlaybackRequiresUserGesture(false);
         }
@@ -205,7 +205,7 @@ public class WebViewActivity extends BaseToolBarActivity {
 
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, String url) {
-                if (getIntent().getBooleanExtra(ENABLE_LIVE_CLASSES_WEBVIEW_SETTINGS, false)
+                if (isLiveClassesWebViewSettingsEnabled()
                         && handleNativeContentDetailRedirect(url)) {
                     return true;
                 }
@@ -356,9 +356,17 @@ public class WebViewActivity extends BaseToolBarActivity {
         return ContextCompat.checkSelfPermission(this, permissionName) != PackageManager.PERMISSION_GRANTED;
     }
 
+    private boolean isLiveClassesWebViewSettingsEnabled() {
+        return getIntent().getBooleanExtra(ENABLE_LIVE_CLASSES_WEBVIEW_SETTINGS, false);
+    }
+
     private void initializeSwipeToRefresh() {
         swipeContainer = this.findViewById(R.id.swipe_container);
         if (swipeContainer != null) {
+            if (isLiveClassesWebViewSettingsEnabled()) {
+                swipeContainer.setEnabled(false);
+                return;
+            }
             swipeContainer.setOnRefreshListener(new SwipeRefreshLayout.OnRefreshListener() {
                 @Override
                 public void onRefresh() {
@@ -371,7 +379,7 @@ public class WebViewActivity extends BaseToolBarActivity {
 
     private void setSwipeRefreshEnabled(boolean enabled) {
         if (swipeContainer != null) {
-            swipeContainer.setEnabled(enabled);
+            swipeContainer.setEnabled(enabled && !isLiveClassesWebViewSettingsEnabled());
         }
     }
 
